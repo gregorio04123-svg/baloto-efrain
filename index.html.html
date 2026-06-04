@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Baloto · Analizador Predictivo</title>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <!-- ===================== TOPBAR ===================== -->
+  <header class="topbar">
+    <div class="wrap">
+      <div class="brand">
+        <div class="mark">B</div>
+        <div>
+          <div class="name"><b>BALOTO</b> Analizador</div>
+          <div class="sub">Predicción estadística</div>
+        </div>
+      </div>
+      <div class="dates">
+        <div class="datecard" id="dateHoy"></div>
+        <div class="datecard next" id="dateMan"></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+
+    <!-- ===================== HERO PREDICCIÓN ===================== -->
+    <section>
+      <div class="panel hero">
+        <div class="hero-top">
+          <div>
+            <div class="tag">◆ Pronóstico del día</div>
+            <div class="title" id="heroTitle"></div>
+            <div class="hero-meta" id="heroMeta"></div>
+          </div>
+          <button class="btn gold" id="btnRegen">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/></svg>
+            Otra combinación
+          </button>
+        </div>
+
+        <div class="balls" id="balls"></div>
+
+        <div class="strats" id="strats"></div>
+        <div class="hero-meta" id="stratDesc" style="margin-top:8px"></div>
+
+        <div class="hero-actions">
+          <div class="conf">
+            <div class="bar"><i id="confBar"></i></div>
+            <div class="txt" id="confTxt"></div>
+          </div>
+          <button class="btn ghost" id="btnPrint">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            Imprimir
+          </button>
+        </div>
+
+        <div class="note">
+          <b>Nota:</b> el Baloto es un juego de azar. Estos números surgen de un análisis estadístico del histórico cargado y <b>no garantizan resultados</b>. Úsalos como guía informada, con responsabilidad.
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== CARGAR RESULTADOS ===================== -->
+    <section>
+      <div class="sec-head"><h2>Base de datos</h2><span class="hint">Carga tus Excel diarios — la app los acumula automáticamente</span><span class="line"></span></div>
+
+      <div class="drop" id="drop">
+        <div class="ic">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
+        </div>
+        <div>
+          <div class="t">Arrastra aquí tu archivo de Excel (.xlsx) o haz clic para seleccionarlo</div>
+          <div class="d">Columnas esperadas: <b>FECHA · UNO · DOS · TRES · CUATRO · CINCO · SERIE</b>. Las fechas repetidas se actualizan sin duplicar.</div>
+        </div>
+      </div>
+      <input type="file" id="fileInput" accept=".xlsx" multiple hidden>
+      <input type="file" id="importInput" accept=".json" hidden>
+
+      <div class="databar">
+        <div class="dbstat"><b id="histCount">0</b> sorteos en la base · guardados en este equipo</div>
+        <div class="spacer"></div>
+        <button class="btn ghost" id="btnExport">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
+          Exportar respaldo
+        </button>
+        <button class="btn ghost" id="btnImport">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>
+          Importar respaldo
+        </button>
+        <button class="btn ghost danger" id="btnClear">Restablecer</button>
+      </div>
+      <div class="note">Para mover los datos a otro computador: <b>Exportar respaldo</b> aquí y <b>Importar respaldo</b> allá. Así no pierdes el historial acumulado.</div>
+    </section>
+
+    <!-- ===================== ANÁLISIS ===================== -->
+    <section>
+      <div class="sec-head"><h2>Análisis estadístico</h2><span class="hint">Base de la predicción</span><span class="line"></span></div>
+
+      <div class="grid">
+        <!-- Frecuencia -->
+        <div class="panel card col-8">
+          <h3><span class="pin" style="background:var(--gold)"></span> Frecuencia por número (1–43)</h3>
+          <div class="desc">Veces que ha salido cada balota. En <b style="color:var(--gold)">dorado</b>, los números del pronóstico actual.</div>
+          <div class="freqchart" id="freqChart"></div>
+          <div class="freqaxis" id="freqAxis"></div>
+        </div>
+
+        <!-- Patrones -->
+        <div class="panel card col-4">
+          <h3><span class="pin" style="background:var(--emerald)"></span> Patrones del histórico</h3>
+          <div class="desc">Estructura típica de un sorteo ganador.</div>
+          <div class="stats-row">
+            <div class="stat" style="grid-column:span 2">
+              <div class="v" id="patSum"></div>
+              <div class="l">Suma promedio de las 5 balotas</div>
+            </div>
+            <div class="stat">
+              <div class="v" id="patOdd"></div>
+              <div class="l">Impares vs pares</div>
+              <div class="split" id="splitOdd"></div>
+            </div>
+            <div class="stat">
+              <div class="v" id="patLow"></div>
+              <div class="l">Bajos vs altos</div>
+              <div class="split" id="splitLow"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Calientes -->
+        <div class="panel card col-4">
+          <h3><span class="pin" style="background:var(--ruby)"></span> Calientes</h3>
+          <div class="desc">Mayor tendencia reciente.</div>
+          <div class="numrow" id="hotList"></div>
+        </div>
+        <!-- Fríos -->
+        <div class="panel card col-4">
+          <h3><span class="pin" style="background:var(--ice)"></span> Fríos</h3>
+          <div class="desc">Menos apariciones en el histórico.</div>
+          <div class="numrow" id="coldList"></div>
+        </div>
+        <!-- Atrasados -->
+        <div class="panel card col-4">
+          <h3><span class="pin" style="background:var(--gold-deep)"></span> Atrasados</h3>
+          <div class="desc">Más sorteos sin aparecer.</div>
+          <div class="numrow" id="overList"></div>
+        </div>
+
+        <!-- Serie -->
+        <div class="panel card col-12">
+          <h3><span class="pin" style="background:var(--ruby)"></span> Serie · 6º número (1–16)</h3>
+          <div class="desc">Frecuencia de cada serie. Resaltada la serie del pronóstico actual.</div>
+          <div class="seriegrid" id="serieGrid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== HISTORIAL ===================== -->
+    <section>
+      <div class="sec-head"><h2>Historial de sorteos</h2><span class="hint">Últimos 60 registros</span><span class="line"></span></div>
+      <div class="panel" style="padding:6px">
+        <div class="tablewrap">
+          <table>
+            <thead>
+              <tr><th>Fecha</th><th>Balotas (1–43)</th><th>Serie</th><th>Suma</th></tr>
+            </thead>
+            <tbody id="histBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- Scripts clásicos (sin módulos) para funcionar abriendo el archivo directamente -->
+  <script src="js/xlsx.js"></script>
+  <script src="js/stats.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
